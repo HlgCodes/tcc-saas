@@ -48,8 +48,8 @@ services:
       dockerfile: Dockerfile.prod
     container_name: tcc-saas-frontend-preview
     restart: unless-stopped
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     depends_on:
       - backend
 
