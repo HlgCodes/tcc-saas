@@ -1,23 +1,7 @@
 # Vista previa en Dokploy: https://subs.hlgcodes.com
 # NO es produccion: usa datos de demostracion (seed) y credenciales de prueba.
-# La demo local sigue usando docker-compose.yml (Vite en :5173).
+# La base de datos es el servicio central existente: hlgcodes-postgrescentral-azq1az.
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: tcc-saas-db-preview
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${DB_USER:-tcc}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-tccpass}
-      POSTGRES_DB: ${DB_NAME:-tcc_saas}
-    volumes:
-      - tcc_pgdata_preview:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-tcc} -d ${DB_NAME:-tcc_saas}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   backend:
     build:
       context: ./backend
@@ -25,7 +9,7 @@ services:
     container_name: tcc-saas-backend-preview
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg2://${DB_USER:-tcc}:${DB_PASSWORD:-tccpass}@db:5432/${DB_NAME:-tcc_saas}
+      DATABASE_URL: ${DATABASE_URL:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://subs.hlgcodes.com}
       PUBLIC_URL: ${PUBLIC_URL:-https://subs.hlgcodes.com}
       JWT_SECRET: ${JWT_SECRET:-preview-jwt-cambiar-si-quieres}
@@ -38,9 +22,8 @@ services:
       WOMPI_SANDBOX_INTEGRITY_SECRET: ${WOMPI_SANDBOX_INTEGRITY_SECRET:-}
       WOMPI_SANDBOX_EVENTS_SECRET: ${WOMPI_SANDBOX_EVENTS_SECRET:-}
       RUN_SEED: "1"
-    depends_on:
-      db:
-        condition: service_healthy
+    networks:
+      - dokploy-network
 
   frontend:
     build:
@@ -52,6 +35,9 @@ services:
       - "80"
     depends_on:
       - backend
+    networks:
+      - dokploy-network
 
-volumes:
-  tcc_pgdata_preview:
+networks:
+  dokploy-network:
+    external: true
