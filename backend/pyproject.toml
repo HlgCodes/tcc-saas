@@ -1,0 +1,18 @@
+[project]
+name = "tcc-saas-backend"
+version = "1.0.0"
+description = "Backend FastAPI para gestion de suscripciones/planes SaaS (TCC)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "psycopg2-binary>=2.9",
+    "alembic>=1.13",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+    "pytest>=8.0",
+    "httpx2>=2.0",
+    "pyjwt>=2.9",
+    "bcrypt>=4.2",
+]

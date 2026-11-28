@@ -1,0 +1,14 @@
+.env
+*.db
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+backups/
+*.dump
+.env.*
+!.env.example
+*.bak
+.pytest_cache/
+*.egg-info/

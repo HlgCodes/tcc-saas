@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: tcc-saas-db
+    environment:
+      POSTGRES_USER: tcc
+      POSTGRES_PASSWORD: tccpass
+      POSTGRES_DB: tcc_saas
+    ports:
+      - "5433:5432"
+    volumes:
+      - tcc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcc -d tcc_saas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: tcc-saas-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tcc:tccpass@db:5432/tcc_saas
+      CORS_ORIGINS: http://localhost:5173
+      # Auth (demo)
+      JWT_SECRET: cambia-esta-clave-en-produccion
+      ADMIN_EMAIL: admin@hlgcodes.dev
+      ADMIN_PASSWORD: Admin123!
+      # Wompi sandbox: llaves de prueba incluidas (ver docs/GUIA_REVISION.md)
+      WOMPI_ENVIRONMENT: sandbox
+      WOMPI_SANDBOX_PUBLIC_KEY: ${WOMPI_SANDBOX_PUBLIC_KEY:-${WOMPI_PUBLIC_KEY:-}}
+      WOMPI_SANDBOX_PRIVATE_KEY: ${WOMPI_SANDBOX_PRIVATE_KEY:-${WOMPI_PRIVATE_KEY:-}}
+      WOMPI_SANDBOX_INTEGRITY_SECRET: ${WOMPI_SANDBOX_INTEGRITY_SECRET:-${WOMPI_INTEGRITY_SECRET:-}}
+      WOMPI_SANDBOX_EVENTS_SECRET: ${WOMPI_SANDBOX_EVENTS_SECRET:-${WOMPI_EVENTS_SECRET:-}}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: tcc-saas-frontend
+    environment:
+      VITE_API_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  tcc_pgdata:
