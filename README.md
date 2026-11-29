@@ -43,13 +43,13 @@ El prototipo resuelve esto con:
 ## Arquitectura
 
 ```mermaid
-flowchart TB
-  U[Visitante / Administrador] --> F[Frontend Svelte + Vite]
-  F --> A[API REST FastAPI + Pydantic]
-  A --> D[Dominio SQLAlchemy: reglas de negocio]
-  D --> DB[(PostgreSQL)]
+flowchart TD
+  U[Visitante o Administrador] --> F[Frontend Svelte Vite]
+  F --> A[API FastAPI Pydantic]
+  A --> D[Dominio SQLAlchemy]
+  D --> DB[PostgreSQL]
   A --> W[Wompi sandbox]
-  A --> AUTH[JWT + bcrypt + RBAC]
+  A --> S[Seguridad JWT bcrypt]
 ```
 
 - **Backend:** FastAPI, Pydantic, SQLAlchemy, PostgreSQL, PyJWT, bcrypt, Wompi.
@@ -65,13 +65,11 @@ erDiagram
   SERVICE ||--o{ MODULE : tiene
   SERVICE ||--o{ SUBSCRIPTION : posee
   PLAN ||--o{ SUBSCRIPTION : genera
-  PLAN }o--o{ MODULE : plan_modules
+  PLAN }o--o{ MODULE : modulos
   CUSTOMER ||--o{ SUBSCRIPTION : contrata
   SUBSCRIPTION ||--o{ PAYMENT : recibe
   SUBSCRIPTION ||--o{ INVOICE : emite
   PAYMENT }o--|| INVOICE : salda
-  ADMIN_USER ||--o{ AUDIT_LOG : registra
-  WEBHOOK_EVENT ||--o{ PAYMENT : idempotencia
 ```
 
 Entidades principales: `Service`, `Plan`, `Module`, `Customer`, `Subscription`,
